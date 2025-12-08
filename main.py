@@ -10,6 +10,15 @@ if api_key == None:
 
 client = genai.Client(api_key=api_key)
 
-generated_content = client.models.generate_content(model='gemini-2.5-flash',contents="Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum.")
+user_prompt = "Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum."
 
+generated_content = client.models.generate_content(model='gemini-2.5-flash',contents=user_prompt)
+
+if generated_content.usage_metadata == None:
+    raise RuntimeError("Api request failed")
+
+print(f"User prompt: {user_prompt}")
+print(f"Prompt tokens: {generated_content.usage_metadata.prompt_token_count}")
+print(f"Response tokens: {generated_content.usage_metadata.candidates_token_count}")
+print("Response:")
 print(generated_content.text)
