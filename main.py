@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 import argparse
 
 load_dotenv()
@@ -15,13 +16,18 @@ parser = argparse.ArgumentParser(description="Chatbot")
 parser.add_argument("prompt", type=str, help="User prompt")
 user_prompt = parser.parse_args()
 
-generated_content = client.models.generate_content(model='gemini-2.5-flash',contents=user_prompt.prompt)
+messages = [types.Content(role="user", parts=[types.Part(text=user_prompt.prompt)])]
 
-if generated_content.usage_metadata == None:
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=messages,
+)
+
+if response.usage_metadata == None:
     raise RuntimeError("Api request failed")
 
 print(f"User prompt: {user_prompt.prompt}")
-print(f"Prompt tokens: {generated_content.usage_metadata.prompt_token_count}")
-print(f"Response tokens: {generated_content.usage_metadata.candidates_token_count}")
+print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
+print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
 print("Response:")
-print(generated_content.text)
+print(response.text)
