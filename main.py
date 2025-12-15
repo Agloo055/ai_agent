@@ -10,6 +10,8 @@ from functions.get_file_content import schema_get_file_content
 from functions.write_file import schema_write_file
 from functions.run_python_file import schema_run_python_file
 
+from functions.call_function import call_function
+
 load_dotenv()
 api_key = os.environ.get("GEMINI_API_KEY")
 
@@ -30,6 +32,7 @@ available_functions = types.Tool(
 
 
 messages = [types.Content(role="user", parts=[types.Part(text=user_prompt.prompt)])]
+results = []
 
 response = client.models.generate_content(
     model="gemini-2.5-flash",
@@ -49,6 +52,15 @@ if user_prompt.verbose == True:
 print("Response:")
 try:
     for function_call in response.function_calls:
-        print(f"Calling function: {function_call.name}({function_call.args})")
+        function_call_result = call_function(function_call, user_prompt.verbose)
+        if function_call_result.parts[0].function_response.response == None:
+            raise Exception("Error: function call response does not exist")
+        else:
+            results.append(function_call_result.parts[0].function_response.response)
+        
+        if user_prompt.verbose:
+            print(f"-> {function_call_result.parts[0].function_response.response}")
+        
+
 except Exception as e:
     print(f"Error: {e}")
